@@ -1,0 +1,1040 @@
+/* =========================================================================
+   Личный трекер задач — стили.
+   Все цвета, толщины рамок и пропорции сняты пиксельным анализом с макета
+   et_preview_url.png (см. README, раздел «Соответствие макету»).
+   ========================================================================= */
+
+:root {
+  /* Поверхности */
+  --bg: #F2F2F0;          /* фон страницы (вокруг «экрана») */
+  --surface: #FFFFFF;     /* контент экрана */
+  --header: #EEF1F6;      /* шапка экрана */
+
+  /* Текст и рамки */
+  --ink: #3B3B3B;
+  --ink-2: #666666;
+  --line: #3B3B3B;        /* «макетные» рамки — 2px */
+  --line-soft: #B5B5B5;   /* рамки полей ввода */
+
+  /* Акценты */
+  --accent: #4F7CFF;
+  --danger: #D9534F;
+  --warning: #E8A33D;
+
+  /* Статусы срока (этап 5) */
+  --due-warn: #E8C33D;      /* жёлтый: меньше суток */
+  --due-urgent: #E8A33D;    /* оранжевый: меньше часа */
+  --due-overdue: #D9534F;   /* красный: срок прошёл */
+
+  /* Пастельные заливки (доски и колонки) */
+  --c-green: #D9ECDB;
+  --c-cream: #FDECC8;
+  --c-blue:  #EEF1F6;
+  --c-grey:  #E3E3E0;
+
+  --bw: 2px;              /* толщина рамок */
+  --pad: 20px;            /* боковой отступ контента */
+  --topbar-h: 54px;
+
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+          "Helvetica Neue", Arial, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body { height: 100%; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 15px;
+  line-height: 1.45;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button, input, textarea, select { font: inherit; color: inherit; }
+
+/* ---------- Каркас «экрана» ----------------------------------------------
+   На телефоне приложение занимает всю ширину; на мониторе — колонка по
+   центру на сером фоне, как «устройство» на макете.                          */
+.app {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--surface);
+}
+
+@media (min-width: 760px) {
+  .app {
+    max-width: 1180px;
+    margin: 0 auto;
+    border-left: var(--bw) solid var(--line);
+    border-right: var(--bw) solid var(--line);
+  }
+}
+
+.boot, .screen-error {
+  padding: 48px var(--pad);
+  color: var(--ink-2);
+  text-align: center;
+}
+
+.screen-error button { margin-top: 16px; }
+
+/* ---------- Шапка -------------------------------------------------------- */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--topbar-h);
+  padding: 8px var(--pad);
+  background: var(--header);
+  border-bottom: var(--bw) solid var(--line);
+}
+
+.topbar h1 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: .1px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.topbar .spacer { flex: 1; }
+
+.iconbtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  margin-left: -6px;
+  padding: 0;
+  background: transparent;
+  border: var(--bw) solid transparent;
+  border-radius: 0;
+  cursor: pointer;
+  font-size: 18px;
+  line-height: 1;
+}
+.iconbtn:hover { border-color: var(--line); background: #fff; }
+
+/* ---------- Экран «Мои доски» -------------------------------------------- */
+.screen-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.board-list {
+  flex: 1;                       /* тянет футер вниз, когда досок мало */
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: var(--pad);
+  margin: 0;
+  list-style: none;
+}
+
+.board-card {
+  position: relative;
+  min-height: 96px;
+  background: var(--c-blue);
+  border: 0;
+  border-radius: 0;               /* в макете прямые углы */
+  transition: filter .12s ease;
+}
+.board-card:hover { filter: brightness(.965); }
+
+/* Вся карточка — одна большая кнопка «открыть доску»; содержимое внутри
+   неё, а кнопка меню (⋯) лежит поверх в правом верхнем углу. */
+.board-open {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  padding: 18px 56px 18px 20px;
+  text-align: left;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  cursor: pointer;
+}
+
+.board-open .title {
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.2;
+  word-break: break-word;
+}
+
+.board-open .count {
+  font-size: 14px;
+  color: var(--ink-2);
+}
+
+/* Кнопка меню доски (⋯) — появляется на карточке, как управление */
+.board-card .kebab {
+  position: absolute;
+  top: 10px;
+  right: 8px;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  background: transparent;
+  border: var(--bw) solid transparent;
+  cursor: pointer;
+  font-size: 20px;
+  line-height: 1;
+  color: var(--ink);
+  opacity: .55;
+}
+.board-card .kebab:hover,
+.board-card .kebab[aria-expanded="true"] {
+  opacity: 1;
+  background: rgba(255, 255, 255, .75);
+  border-color: var(--line);
+}
+
+.empty {
+  padding: 40px var(--pad);
+  color: var(--ink-2);
+  text-align: center;
+}
+.empty strong { display: block; margin-bottom: 6px; color: var(--ink); font-size: 17px; }
+
+/* ---------- Нижняя кнопка ------------------------------------------------ */
+.screen-footer {
+  position: sticky;
+  bottom: 0;
+  padding: 14px var(--pad) calc(14px + env(safe-area-inset-bottom));
+  background: var(--surface);
+  border-top: var(--bw) solid transparent;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 12px 20px;
+  font-size: 17px;
+  font-weight: 700;
+  border-radius: 0;
+  cursor: pointer;
+  transition: filter .12s ease, background .12s ease;
+}
+.btn:disabled { opacity: .6; cursor: default; }
+
+.btn-outline {
+  width: 100%;
+  background: var(--surface);
+  border: var(--bw) solid var(--accent);
+  color: var(--accent);
+}
+.btn-outline:hover { background: #F2F5FF; }
+
+.btn-primary {
+  background: var(--accent);
+  border: var(--bw) solid var(--accent);
+  color: #fff;
+}
+.btn-primary:hover { filter: brightness(1.06); }
+
+.btn-danger {
+  background: var(--surface);
+  border: var(--bw) solid var(--danger);
+  color: var(--danger);
+}
+.btn-danger:hover { background: #FFF4F3; }
+
+.btn-ghost {
+  background: var(--surface);
+  border: var(--bw) solid var(--line);
+  color: var(--ink);
+}
+.btn-ghost:hover { background: #F5F5F4; }
+
+.btn-sm { min-height: 40px; padding: 8px 14px; font-size: 15px; }
+.btn-block { width: 100%; }
+
+/* ---------- Меню (⋯) ----------------------------------------------------- */
+.menu {
+  position: absolute;
+  top: 46px;
+  right: 8px;
+  z-index: 40;
+  min-width: 190px;
+  background: var(--surface);
+  border: var(--bw) solid var(--line);
+  box-shadow: 4px 4px 0 rgba(59, 59, 59, .18);
+}
+.menu button {
+  display: block;
+  width: 100%;
+  padding: 12px 14px;
+  text-align: left;
+  background: none;
+  border: 0;
+  border-bottom: 1px solid #E6E6E4;
+  cursor: pointer;
+  font-size: 15px;
+}
+.menu button:last-child { border-bottom: 0; }
+.menu button:hover { background: #F2F2F0; }
+.menu button.danger { color: var(--danger); }
+
+/* ---------- Модальные окна ---------------------------------------------- */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(59, 59, 59, .38);
+}
+
+.modal {
+  width: min(440px, 100%);
+  max-height: calc(100dvh - 40px);
+  overflow: auto;
+  background: var(--surface);
+  border: var(--bw) solid var(--line);
+  box-shadow: 6px 6px 0 rgba(59, 59, 59, .2);
+}
+
+.modal-head {
+  padding: 16px 20px;
+  background: var(--header);
+  border-bottom: var(--bw) solid var(--line);
+}
+.modal-head h2 { margin: 0; font-size: 17px; font-weight: 700; }
+
+.modal-body { padding: 20px; }
+
+.modal-actions {
+  display: flex;
+  gap: 12px;
+  padding: 0 20px 20px;
+}
+.modal-actions .btn { flex: 1; }
+
+.field { margin-bottom: 16px; }
+.field:last-child { margin-bottom: 0; }
+
+.field > label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 15px;
+  color: var(--ink);
+}
+
+.field input,
+.field textarea,
+.field select {
+  width: 100%;
+  min-height: 48px;
+  padding: 11px 12px;
+  background: var(--surface);
+  border: var(--bw) solid var(--line-soft);
+  border-radius: 0;
+  outline: none;
+}
+.field textarea { min-height: 120px; resize: vertical; line-height: 1.5; }
+
+.field input:focus,
+.field textarea:focus,
+.field select:focus { border-color: var(--accent); }
+
+.field .hint { margin-top: 6px; font-size: 13px; color: var(--ink-2); }
+.field .error { margin-top: 6px; font-size: 13px; color: var(--danger); }
+
+/* ---------- Тосты -------------------------------------------------------- */
+.toasts {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: 80;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(420px, calc(100% - 32px));
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.toast {
+  padding: 12px 16px;
+  background: var(--ink);
+  color: #fff;
+  border: var(--bw) solid var(--ink);
+  font-size: 14px;
+  animation: toast-in .18s ease;
+}
+.toast.error { background: var(--danger); border-color: var(--danger); }
+
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ---------- Экран «Доска» ------------------------------------------------ */
+.board-scroll {
+  flex: 1 1 0;                   /* жёсткая высота: колонки скроллятся сами */
+  min-height: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+}
+
+.board-columns {
+  --col-w: clamp(220px, 26vw, 300px);
+  display: flex;
+  align-items: stretch;
+  gap: 21px;                     /* как в макете: 21px между колонками */
+  height: 100%;
+  min-width: min-content;
+  padding: var(--pad);
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 var(--col-w);
+  width: var(--col-w);
+  background: var(--col-bg, var(--c-green));
+  border: var(--bw) solid var(--line);
+}
+
+.column-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 46px;
+  padding: 4px 6px 4px 12px;
+  background: var(--surface);
+  border-bottom: var(--bw) solid var(--line);
+  touch-action: none;            /* шапка = ручка для перестановки колонки */
+}
+
+.column-title {
+  flex: 1;
+  min-width: 0;
+  padding: 7px 0;
+  text-align: left;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.col-kebab {
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  background: none;
+  border: var(--bw) solid transparent;
+  cursor: pointer;
+  font-size: 18px;
+  line-height: 1;
+  opacity: .5;
+}
+.col-kebab:hover,
+.col-kebab[aria-expanded="true"] {
+  opacity: 1;
+  border-color: var(--line);
+}
+
+.column-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;                     /* воздух между задачами, чтобы не слипались */
+  padding: 14px 12px;            /* отступ карточки от стенки колонки */
+  scrollbar-width: thin;
+}
+
+.column-foot { padding: 8px 12px 14px; }
+
+.add-card {
+  padding: 6px 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+  cursor: pointer;
+}
+.add-card:hover { color: var(--accent); }
+
+.column-add {
+  flex: 0 0 var(--col-w);
+  display: flex;
+  justify-content: center;
+  padding-top: 2px;
+}
+
+/* ---------- Карточка задачи на доске ------------------------------------- */
+.card {
+  position: relative;
+  flex: 0 0 auto;
+  background: var(--surface);
+  border: var(--bw) solid var(--line);
+}
+
+.card-open {
+  /* Кнопка в потоке, а не абсолютная: иначе у .card нет высоты и
+     содержимое вылезает на соседние карточки. */
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  padding: 12px 36px 12px 12px;
+  text-align: left;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  cursor: pointer;
+}
+
+.card-title {
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.3;
+  word-break: break-word;
+}
+
+.card-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.chip {
+  display: inline-block;
+  padding: 4px 8px;
+  background: var(--header);     /* светло-голубой чип, как в макете */
+  border: 1px solid #CDD3E0;
+  font-size: 12px;
+  color: var(--ink);
+}
+.chip.is-overdue { color: var(--danger); border-color: var(--danger); }
+
+.dot {
+  flex: 0 0 auto;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #A6A6A6;
+}
+.dot.is-high { background: var(--danger); }
+.dot.is-medium { background: var(--warning); }
+.dot.is-low { background: #A6A6A6; }
+
+/* Ручка перетаскивания: на тач-устройствах видна всегда, с мыши — по наведению */
+.card-handle {
+  position: absolute;
+  top: 5px;
+  right: 4px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--ink-2);
+  font-size: 15px;
+  cursor: grab;
+  touch-action: none;            /* палец здесь не скроллит, а тащит карточку */
+  opacity: 0;
+  transition: opacity .12s ease;
+}
+.card:hover .card-handle,
+.card:focus-within .card-handle { opacity: .6; }
+.card-handle:hover { opacity: 1 !important; }
+@media (hover: none) { .card-handle { opacity: .55; } }
+.card-handle:active { cursor: grabbing; }
+
+/* Состояния перетаскивания */
+.card.is-placeholder,
+.column.is-placeholder {
+  background: transparent;
+  border-style: dashed;
+  color: transparent;
+}
+.card.is-placeholder > *,
+.column.is-placeholder > * { visibility: hidden; }
+
+.drag-ghost {
+  position: fixed;
+  z-index: 100;
+  margin: 0;
+  pointer-events: none;
+  box-shadow: 6px 6px 0 rgba(59, 59, 59, .18);
+  opacity: .97;
+}
+
+/* ---------- Экран «Карточка задачи» -------------------------------------- */
+.card-form {
+  max-width: 640px;
+  padding: var(--pad) var(--pad) 24px;   /* боковые отступы как у списка досок */
+}
+
+/* Срок и приоритет в одну строку на мониторе, в столбик на телефоне. */
+.field-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.field-row .field { flex: 1 1 180px; margin-bottom: 16px; }
+
+.autosave-hint {
+  margin: 18px 0 0;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.autosave-hint[data-state="saving"] { color: var(--accent); }
+.autosave-hint[data-state="saved"] { color: #2F7A46; }
+.autosave-hint[data-state="error"] { color: var(--danger); font-weight: 700; }
+
+.card-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #D8D8D5;
+}
+.card-actions .btn { flex: 1 1 0; }
+
+/* ---------- Утилиты ------------------------------------------------------ */
+.sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+
+/* --- Авторизация и пользователи (v2.0) --- */
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.auth-body {
+  display: flex;
+  justify-content: center;
+  padding-top: 28px;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 520px;
+  border: 2px solid var(--line);
+  background: var(--surface);
+  padding: 20px;
+}
+
+.auth-title {
+  margin: 0 0 6px;
+  font-size: 20px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.auth-note {
+  margin: 0 0 16px;
+  color: var(--ink-2);
+  font-size: 14px;
+  text-align: center;
+}
+
+.auth-actions {
+  margin-top: 8px;
+}
+
+.muted-note {
+  margin: 0 0 14px;
+  color: var(--ink-2);
+  font-size: 14px;
+}
+
+.user-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 2px solid var(--line);
+  background: var(--surface);
+}
+
+.user-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-bottom: 2px solid var(--line-soft);
+}
+
+.user-row:last-child { border-bottom: 0; }
+
+.user-name { font-weight: 700; }
+.user-meta { color: var(--ink-2); font-size: 13px; margin-top: 2px; }
+
+.user-actions {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 640px) {
+  .user-row { flex-direction: column; align-items: flex-start; }
+  .topbar-actions { gap: 4px; }
+}
+/* --- Метка роли и шапка --- */
+.topbar-user {
+  font-size: 14px;
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+
+.board-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.role-badge {
+  flex-shrink: 0;
+  display: inline-block;
+  padding: 4px 8px;
+  border: 2px solid var(--line-soft);
+  background: #fff;
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.2;
+}
+
+/* --- Участники доски --- */
+.member-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 2px solid var(--line);
+  background: var(--surface);
+}
+
+.member-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-bottom: 2px solid var(--line-soft);
+}
+.member-row:last-child { border-bottom: 0; }
+
+.member-main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.avatar {
+  width: 32px;
+  height: 32px;
+  border: 2px solid var(--line-soft);
+  background: var(--c-green);
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.member-name { font-weight: 600; }
+.member-controls { display: flex; align-items: center; gap: 8px; }
+.member-role-static { color: var(--ink-2); font-size: 14px; }
+.member-role-select { min-height: 40px; padding: 6px 8px; border: 2px solid var(--line-soft); background: #fff; font: inherit; color: var(--ink); }
+.member-remove {
+  min-width: 40px; min-height: 40px;
+  border: 2px solid var(--danger);
+  background: #fff; color: var(--danger);
+  font-size: 20px; line-height: 1; cursor: pointer;
+}
+.member-remove:hover { background: #FBEAEA; }
+.member-note { margin-top: 10px; }
+
+.column-title-static { cursor: default; }
+.user-meta { color: var(--ink-2); font-size: 13px; margin-top: 2px; }
+.user-status { color: var(--ink-2); font-size: 13px; font-weight: 400; margin-left: 6px; }
+.member-row.is-disabled .member-name { color: var(--ink-2); }
+
+.field-hint {
+  margin: 6px 0 0;
+  color: var(--ink-2);
+  font-size: 13px;
+  line-height: 1.4;
+}
+/* --- Фильтр доски и исполнитель --- */
+.board-toolbar {
+  padding: 10px 16px;
+  border-bottom: 2px solid var(--line-soft);
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.board-filters { display: flex; gap: 8px; flex-wrap: wrap; }
+.filter-btn {
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 2px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+}
+.filter-btn.is-active {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+.assignee-badge {
+  width: 24px;
+  height: 24px;
+  border: 2px solid var(--line-soft);
+  background: var(--c-green);
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+/* --- Журнал --- */
+.log-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 2px solid var(--line);
+  background: var(--surface);
+}
+.log-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 16px;
+  border-bottom: 2px solid var(--line-soft);
+}
+.log-row:last-child { border-bottom: 0; }
+.log-main { min-width: 0; }
+.log-who { font-weight: 700; }
+.log-text { color: var(--ink); }
+.log-time {
+  flex-shrink: 0;
+  color: var(--ink-2);
+  font-size: 14px;
+  white-space: nowrap;
+}
+.log-empty {
+  padding: 18px 16px;
+  color: var(--ink-2);
+}
+
+/* ==========================================================================
+   Этап 5: сроки, мигание, сводка и запросы на перенос
+   ========================================================================== */
+
+/* --- Карточка доски: статус срока --- */
+.card.is-warn { border-color: var(--due-warn); box-shadow: inset 4px 0 0 var(--due-warn); }
+.card.is-urgent { border-color: var(--due-urgent); box-shadow: inset 4px 0 0 var(--due-urgent); }
+.card.is-overdue { border-color: var(--due-overdue); box-shadow: inset 4px 0 0 var(--due-overdue); }
+
+.chip.is-warn { color: #7A6000; border-color: var(--due-warn); background: #FFFBEA; }
+.chip.is-urgent { color: #8A5200; border-color: var(--due-urgent); background: #FFF4E2; }
+.chip.is-overdue { color: var(--danger); border-color: var(--danger); background: #FFEFEE; }
+
+.due-status { font-size: 12px; font-weight: 700; line-height: 1.3; }
+.due-status.is-warn { color: #7A6000; }
+.due-status.is-urgent { color: #8A5200; }
+.due-status.is-overdue { color: var(--danger); }
+
+/* Мигают максимум две самые горячие карточки — красно-оранжевым. */
+@keyframes card-flash {
+  0%, 100% { background: var(--surface); border-color: var(--danger); }
+  50%      { background: #FFE9E7; border-color: var(--warning); }
+}
+.card.is-flashing { animation: card-flash 1.1s ease-in-out infinite; }
+
+/* --- Бейджи в шапке «Мои доски» --- */
+.badge-btn {
+  min-height: 40px;
+  padding: 8px 12px;
+  border: var(--bw) solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.badge-btn.is-hot { border-color: var(--danger); color: var(--danger); background: #FFEFEE; }
+.badge-btn.is-requests { border-color: var(--warning); background: #FDECC8; }
+
+/* --- Сводка при входе: затемнение на полэкрана --- */
+.summary-overlay {
+  align-items: flex-end;
+  padding: 0;
+}
+.summary-sheet {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 1180px;
+  max-height: 50dvh;
+  margin: 0 auto;
+  background: var(--surface);
+  border-top: var(--bw) solid var(--line);
+  box-shadow: 0 -6px 0 rgba(59, 59, 59, .18);
+}
+.summary-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 20px;
+  background: var(--header);
+  border-bottom: var(--bw) solid var(--line);
+}
+.summary-head h2 { margin: 0; font-size: 17px; font-weight: 700; }
+.summary-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  overflow: auto;
+}
+.summary-row {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  text-align: left;
+  background: var(--surface);
+  border: var(--bw) solid var(--line-soft);
+  cursor: pointer;
+}
+.summary-row.is-warn { border-color: var(--due-warn); }
+.summary-row.is-urgent { border-color: var(--due-urgent); }
+.summary-row.is-overdue { border-color: var(--due-overdue); }
+.summary-row.is-flashing { animation: card-flash 1.1s ease-in-out infinite; }
+.summary-main { display: flex; flex-direction: column; gap: 4px; }
+.summary-title { font-weight: 700; word-break: break-word; }
+.summary-meta { color: var(--ink-2); font-size: 13px; }
+.summary-pending { color: var(--ink-2); font-size: 12px; font-weight: 700; }
+.summary-foot {
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+  background: var(--surface);
+  border-top: var(--bw) solid var(--line-soft);
+}
+.summary-foot .btn { width: 100%; }
+
+/* --- Запросы на перенос --- */
+.modal-wide { width: min(640px, 100%); }
+
+.request-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 60dvh;
+  overflow: auto;
+}
+.request-box {
+  padding: 14px;
+  background: #FFFDF4;
+  border: var(--bw) solid var(--line);
+}
+.request-title { margin: 0 0 8px; font-size: 16px; font-weight: 700; }
+.request-line { margin: 0 0 6px; font-size: 14px; }
+.request-reason {
+  margin: 8px 0 0;
+  padding: 6px 8px;
+  background: var(--surface);
+  border-left: 4px solid var(--warning);
+  font-size: 14px;
+}
+.request-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.request-actions .btn { flex: 1 1 180px; }
+.request-pending {
+  margin: 18px 0 0;
+  padding: 12px 14px;
+  background: #FDECC8;
+  border: var(--bw) solid var(--warning);
+  font-weight: 700;
+}
+
+/* На узком экране шапка с бейджами может переноситься на вторую строку. */
+@media (max-width: 640px) {
+  .topbar { flex-wrap: wrap; row-gap: 6px; }
+  /* Бейджи «Горящие»/«Запросы» добавляют кнопок, поэтому на телефоне
+     действия уходят на отдельную строку и переносятся внутри неё. */
+  .topbar-actions {
+    flex: 1 1 100%;
+    min-width: 0;
+    margin-left: 0;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .badge-btn { min-height: 36px; padding: 6px 10px; font-size: 13px; }
+}

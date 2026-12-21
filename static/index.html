@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#EEF1F6">
+  <title>Мои доски · Личный трекер</title>
+  <link rel="stylesheet" href="/static/app.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23EEF1F6'/><rect x='14' y='24' width='22' height='52' fill='%23D9ECDB' stroke='%233B3B3B' stroke-width='5'/><rect x='42' y='24' width='22' height='34' fill='%23FDECC8' stroke='%233B3B3B' stroke-width='5'/><rect x='70' y='24' width='16' height='44' fill='%23E3E3E0' stroke='%233B3B3B' stroke-width='5'/></svg>">
+</head>
+<body>
+  <!-- Корень рендера: каждый экран (список досок / доска / карточка)
+       отрисовывается внутрь этого элемента по хешу адресной строки. -->
+  <div id="app" class="app" aria-live="polite">
+    <div class="boot">Загрузка…</div>
+  </div>
+
+  <div id="modal-root"></div>
+  <div id="toast-root" class="toasts" role="status" aria-live="polite"></div>
+
+  <!-- Порядок важен: сначала общие модули, затем экраны, затем роутер. -->
+  <script src="/static/api.js"></script>
+  <script src="/static/ui.js"></script>
+  <script src="/static/boards.js"></script>
+  <script src="/static/board.js"></script>
+  <script src="/static/card.js"></script>
+  <script src="/static/login.js"></script>
+  <script src="/static/users.js"></script>
+  <script src="/static/members.js"></script>
+  <script src="/static/log.js"></script>
+  <script src="/static/dnd.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>

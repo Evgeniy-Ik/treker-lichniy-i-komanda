@@ -1,0 +1,6 @@
+*.db
+data/
+config.json
+__pycache__/
+sessions/
+.venv/
